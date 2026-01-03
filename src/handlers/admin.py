@@ -26,7 +26,7 @@ async def handle_update_command(
         return None
 
     try:
-        await message.answer("Обновление меню... 🔄")
+        await message.answer("🔄 Обновление меню...")
 
         # Connect to Google Sheets menu
         if not sheets_service.client:
