@@ -11,6 +11,7 @@ RUN uv pip install --system --no-cache -e .
 
 # Copy source code
 COPY src/ src/
+COPY static/ static/
 COPY .config/ .config/
 
 # Create necessary directories

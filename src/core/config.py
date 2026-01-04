@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from pydantic import BaseModel, SecretStr
+from pydantic import BaseModel, HttpUrl, SecretStr
 
 from src.utils.loaders import yaml_loader
 
@@ -10,7 +10,9 @@ class BotSettings(BaseModel):
 
     token: SecretStr
     admin_ids: list[int]
-    chat_ids: list[int]
+    private_group_ids: list[int]
+    welcome_photo_path: Path
+    menu_url: HttpUrl
 
 
 class GoogleSettings(BaseModel):

@@ -51,11 +51,13 @@ async def main() -> None:
 
             if settings.google.sheet_url:
                 await sheets_service.fetch_menu(settings.google.sheet_url)
-                categories_count = len(sheets_service.get_categories())
+                main_categories_count = len(sheets_service.get_main_categories())
                 items_count = len(sheets_service.menu_data.get("items", []))
+                subcategories_count = len(sheets_service.menu_data.get("subcategories", []))
                 logger.info(
                     f"Menu loaded successfully. "
-                    f"Categories: {categories_count}, "
+                    f"Main categories: {main_categories_count}, "
+                    f"Subcategories: {subcategories_count}, "
                     f"Items: {items_count}"
                 )
             else:

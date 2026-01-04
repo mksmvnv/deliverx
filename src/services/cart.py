@@ -21,7 +21,8 @@ class CartService:
         else:
             self.user_carts[user_id][sku] = {
                 "item": item["item"],
-                "category": item["category"],
+                "main_category": item.get("main_category", ""),
+                "subcategory": item.get("subcategory", ""),
                 "price": item["price"],
                 "quantity": quantity,
             }
@@ -44,7 +45,7 @@ class CartService:
         """Get formatted cart summary."""
         cart = self.get_cart(user_id)
         if not cart:
-            return "Корзина пуста"
+            return "🛒 Корзина пуста"
 
         summary = "🛒 *Ваша корзина:*\n\n"
         total = 0
@@ -53,9 +54,17 @@ class CartService:
             item_total = item_data["price"] * item_data["quantity"]
             total += item_total
             summary += f"{i}. {item_data['item']}\n"
+
+            category_info = ""
+            if item_data.get("main_category") and item_data.get("subcategory"):
+                category_info = f"   Раздел: {item_data['main_category']} → {item_data['subcategory']}\n"
+            elif item_data.get("subcategory"):
+                category_info = f"   Категория: {item_data['subcategory']}\n"
+
+            summary += category_info
             summary += f"   *{item_data['price']} ₽* x *{item_data['quantity']}* = *{item_total} ₽*\n"
 
-        summary += f"\n*Итого: {total} ₽*"
+        summary += f"\n💰 *Итого: {total} ₽*"
         return summary
 
     def get_cart_for_order(self, user_id: int) -> list[str]:
@@ -64,10 +73,8 @@ class CartService:
         order_lines: list[str] = []
 
         for sku, item_data in cart.items():
-            line = (
-                f"{sku} {item_data['category']} "
-                f"{item_data['item']} {item_data['price']} ₽ x {item_data['quantity']}"
-            )
+            category = f"{item_data.get('main_category', '')} → {item_data.get('subcategory', '')}"
+            line = f"{sku} {category} {item_data['item']} {item_data['price']} ₽ x {item_data['quantity']}"
             order_lines.append(line)
 
         return order_lines
