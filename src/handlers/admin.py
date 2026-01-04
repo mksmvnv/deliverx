@@ -34,14 +34,36 @@ async def handle_update_command(message: Message, sheets_service: FromDishka[Goo
         menu = await sheets_service.fetch_menu(settings.google.sheet_url)
 
         if menu and menu.get("items"):
-            categories_count = len(menu.get("categories", []))
-            items_count = len(menu.get("items", []))
-
-            await message.answer(
-                f"✅ Меню успешно обновлено!\n📂 Категорий: {categories_count}\n🍽️ Позиций: {items_count}"
+            main_categories = menu.get("main_categories", [])
+            subcategories = menu.get("subcategories", [])
+            items = menu.get("items", [])
+            categories_by_main = menu.get("categories_by_main", {})
+            
+            active_items = [item for item in items if item.get("status")]
+            
+            response = (
+                f"✅ *Меню успешно обновлено!*\n\n"
+                f"📊 *Общая статистика:*\n"
+                f"  Основных разделов: *{len(main_categories)}*\n"
+                f"  Подкатегорий: *{len(subcategories)}*\n"
+                f"  Активных товаров: *{len(active_items)}*\n"
+                f"  Всего в базе: *{len(items)}*\n\n"
             )
+            
+            if main_categories:
+                response += "📂 *Детали по разделам:*\n"
+                for main_cat in sorted(main_categories):
+                    subcats = categories_by_main.get(main_cat, [])
+                    cat_active_items = len([
+                        item for item in active_items 
+                        if item.get("main_category") == main_cat
+                    ])
+                    response += f"  *{main_cat}*: {len(subcats)} подкат., {cat_active_items} товаров\n"
+            
+            await message.answer(response, parse_mode="Markdown")
+            
         else:
-            await message.answer("❌ Не удалось загрузить меню. Проверьте настройки.")
+            await message.answer("❌ Не удалось загрузить меню. Проверьте настройки или ссылку на таблицу.")
 
     except Exception as e:
         logger.error(f"Error updating menu: {e}")
