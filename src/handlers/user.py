@@ -191,7 +191,7 @@ async def handle_phone(message: Message, state: FSMContext, sheets_service: From
         return None
 
     await message.answer(
-        "📂 Выберите категорию:\n\n"
+        "🍽️ Выберите раздел меню:\n\n"
         f"<i>Подробное описание блюд можно изучить <a href='{settings.bot.menu_url}'>по ссылке</a></i>.",
         reply_markup=get_main_categories_keyboard(main_categories),
         parse_mode="HTML",
