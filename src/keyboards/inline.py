@@ -77,7 +77,7 @@ def get_items_keyboard(
 
     # Add items
     for item in paginated_items:
-        text = f"{item['item']}\n{item['price']} ₽"
+        text = f"{item['item']} - {item['price']} ₽"
         builder.button(text=text, callback_data=f"item_{item['sku']}")
         builder.adjust(1)
 

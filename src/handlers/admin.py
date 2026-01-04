@@ -37,7 +37,7 @@ async def handle_update_command(message: Message, sheets_service: FromDishka[Goo
             main_categories = menu.get("main_categories", [])
             subcategories = menu.get("subcategories", [])
             items = menu.get("items", [])
-            
+
             response = (
                 f"✅ Меню успешно обновлено!\n\n"
                 f"📊 Общая статистика:\n\n"
@@ -47,13 +47,13 @@ async def handle_update_command(message: Message, sheets_service: FromDishka[Goo
             )
 
             await message.answer(response)
-    
+
         else:
             await message.answer("❌ Не удалось загрузить меню. Проверьте настройки или ссылку на таблицу.")
 
     except Exception as e:
         logger.error(f"Error updating menu: {e}")
-        await message.answer(f"❌ Ошибка при обновлении меню.")
+        await message.answer("❌ Ошибка при обновлении меню.")
 
 
 @router.message(Command("groupid"))
