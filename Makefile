@@ -24,24 +24,24 @@ fix:
 .PHONY: docker-build docker-rebuild docker-run docker-stop docker-logs docker-clean
 
 docker-build:
-	docker-compose build
+	docker compose build
 
 docker-rebuild:
-	docker-compose down
-	docker-compose build
-	docker-compose up -d
+	docker compose down
+	docker compose build
+	docker compose up -d
 
 docker-run:
-	docker-compose up -d
+	docker compose up -d
 
 docker-stop:
-	docker-compose down
+	docker compose down
 
 docker-logs:
-	docker-compose logs -f
+	docker compose logs -f
 
 docker-clean:
-	docker-compose down -v
+	docker compose down -v
 
 docker-restart:
-	docker-compose restart
+	docker compose restart
