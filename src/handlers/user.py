@@ -114,7 +114,7 @@ async def handle_full_name(message: Message, state: FSMContext) -> None:
     full_name = message.text.strip()
 
     # Basic validation: should contain at least 3 words
-    if len(full_name.split()) < 3:
+    if len(full_name.split()) != 3:
         await message.answer("❌ Пожалуйста, введите полное ФИО.\n\nНапример: `Иванов Иван Иванович`")
         return None
 
