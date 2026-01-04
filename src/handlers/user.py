@@ -229,6 +229,7 @@ async def handle_main_category_selection(
         f"<i>Подробное описание блюд можно изучить <a href='{settings.bot.menu_url}'>по ссылке</a></i>.",
         reply_markup=get_subcategories_keyboard(subcategories, main_category),
         parse_mode="HTML",
+        disable_web_page_preview=True,
     )
     await state.set_state(OrderStates.selecting_subcategory)
     await callback.answer()
@@ -486,7 +487,9 @@ async def back_to_main_categories(callback: CallbackQuery, sheets_service: FromD
     await callback.message.edit_text(
         "🍽️ Выберите раздел меню:\n\n"
         f"<i>Подробное описание блюд можно изучить <a href='{settings.bot.menu_url}'>по ссылке</a></i>.",
-        reply_markup=get_main_categories_keyboard(main_categories), parse_mode="HTML",
+        reply_markup=get_main_categories_keyboard(main_categories),
+        parse_mode="HTML",
+        disable_web_page_preview=True,
     )
     await callback.answer()
 
@@ -512,7 +515,8 @@ async def back_to_categories(
                 f"🍽️ <b>{current_main_category}</b>\n\nВыберите категорию:\n\n"
                 f"<i>Подробное описание блюд можно изучить <a href='{settings.bot.menu_url}'>по ссылке</a></i>.",
                 reply_markup=get_subcategories_keyboard(subcategories, current_main_category),
-                parse_mode="HTML"
+                parse_mode="HTML",
+                disable_web_page_preview=True,
             )
             await state.set_state(OrderStates.selecting_subcategory)
             await callback.answer()
