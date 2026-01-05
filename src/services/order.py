@@ -528,7 +528,7 @@ class OrderService:
 
         main_categories = self.sheets_service.get_main_categories()
         await callback.message.edit_text(
-            "📂 Выберите категорию:\n\n"
+            "🍽️ Выберите раздел меню:\n\n"
             f"<i>Подробное описание блюд можно изучить <a href='{settings.bot.menu_url}'>по ссылке</a></i>.",
             reply_markup=get_main_categories_keyboard(main_categories),
             parse_mode="HTML",
@@ -551,7 +551,7 @@ class OrderService:
 
         # Show empty cart message with return button
         await callback.message.edit_text(
-            "🛒 Корзина очищена.\n\nВыберите категорию:\n\n"
+            "🛒 Корзина очищена.\n\n🍽️ Выберите раздел меню:\n\n"
             f"<i>Подробное описание блюд можно изучить <a href='{settings.bot.menu_url}'>по ссылке</a></i>.",
             reply_markup=get_main_categories_keyboard(self.sheets_service.get_main_categories()),
             parse_mode="HTML",
@@ -679,7 +679,7 @@ class OrderService:
             # Return to categories
             main_categories = self.sheets_service.get_main_categories()
             await callback.message.answer(
-                "📂 Выберите категорию для нового заказа:\n\n"
+                "🍽️ Выберите раздел меню для нового заказа:\n\n"
                 f"<i>Подробное описание блюд можно изучить <a href='{settings.bot.menu_url}'>по ссылке</a></i>.",
                 reply_markup=get_main_categories_keyboard(main_categories),
                 parse_mode="HTML",
