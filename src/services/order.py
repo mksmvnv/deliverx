@@ -145,7 +145,8 @@ class OrderService:
 
         # Continue to phone number request
         await message.answer(
-            "📱 Теперь введите ваш номер телефона или нажмите кнопку ниже:",
+            "📱 Теперь введите ваш номер телефона или нажмите кнопку ниже.\n\n"
+            "Например: `+79991234567` или `89991234567`",
             reply_markup=get_phone_keyboard(),
         )
         await state.set_state(OrderStates.waiting_for_phone)
@@ -165,7 +166,10 @@ class OrderService:
         elif message.text:
             phone = message.text.strip()
         else:
-            await message.answer("📱 Пожалуйста, отправьте номер телефона или нажмите кнопку ниже:")
+            await message.answer(
+                "📱 Пожалуйста, отправьте номер телефона или нажмите кнопку ниже\n\n"
+                "Например: `+79991234567` или `89991234567`"
+            )
             return None
 
         # Validate phone number
@@ -551,7 +555,7 @@ class OrderService:
 
         # Show empty cart message with return button
         await callback.message.edit_text(
-            "🛒 Корзина очищена.\n\n🍽️ Выберите раздел меню:\n\n"
+            "🛒 Корзина очищена.\n\n Выберите раздел меню:\n\n"
             f"<i>Подробное описание блюд можно изучить <a href='{settings.bot.menu_url}'>по ссылке</a></i>.",
             reply_markup=get_main_categories_keyboard(self.sheets_service.get_main_categories()),
             parse_mode="HTML",
