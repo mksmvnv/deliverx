@@ -47,9 +47,13 @@ def get_subcategories_keyboard(
 
     pagination_buttons = []
     if page > 0:
-        pagination_buttons.append(InlineKeyboardButton(text="⬅️ Назад", callback_data=f"sub_page_{main_category}_{page - 1}"))
+        pagination_buttons.append(
+            InlineKeyboardButton(text="⬅️ Назад", callback_data=f"sub_page_{main_category}_{page - 1}")
+        )
     if end_idx < len(subcategories):
-        pagination_buttons.append(InlineKeyboardButton(text="Далее ➡️", callback_data=f"sub_page_{main_category}_{page + 1}"))
+        pagination_buttons.append(
+            InlineKeyboardButton(text="Далее ➡️", callback_data=f"sub_page_{main_category}_{page + 1}")
+        )
 
     if pagination_buttons:
         builder.row(*pagination_buttons)

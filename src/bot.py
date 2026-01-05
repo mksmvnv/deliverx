@@ -2,11 +2,9 @@ import asyncio
 import logging
 
 from aiogram import Bot, Dispatcher
-from aiogram.client.default import DefaultBotProperties
-from aiogram.enums import ParseMode
 from aiogram.fsm.storage.memory import MemoryStorage
 from dishka import make_async_container
-from dishka.integrations.aiogram import AiogramProvider, setup_dishka
+from dishka.integrations.aiogram import setup_dishka
 
 from src.core.config import settings
 from src.core.providers import ServiceProvider
@@ -32,16 +30,8 @@ async def main() -> None:
     dp = Dispatcher(storage=storage)
     dp.include_routers(user.router, admin.router)
 
-    # Initialize bot
-    bot = Bot(
-        token=settings.bot.token.get_secret_value(),
-        default=DefaultBotProperties(parse_mode=ParseMode.MARKDOWN),
-    )
-
     # Create dependency injection container
-    container = make_async_container(
-        ServiceProvider(credentials_path=settings.google.credentials_path), AiogramProvider()
-    )
+    container = make_async_container(ServiceProvider(credentials_path=settings.google.credentials_path))
 
     # Load menu on startup
     try:
@@ -68,9 +58,12 @@ async def main() -> None:
     # Setup DI integration
     setup_dishka(container=container, router=dp, auto_inject=True)
 
-    # Start bot
-    logger.info("Bot started")
-    await dp.start_polling(bot)
+    async with container() as request_container:
+        bot = await request_container.get(Bot)
+
+        # Start bot
+        logger.info("Bot started")
+        await dp.start_polling(bot)
 
 
 if __name__ == "__main__":
