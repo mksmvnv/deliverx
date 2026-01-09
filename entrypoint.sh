@@ -1,5 +1,5 @@
 #!/bin/bash
-cd ~/it/personal/bar/
+cd ~/it/personal/davay-lama/
 
 # Проверить если уже запущен
 if screen -list | grep -q "davay_lama_zakaz_bot"; then

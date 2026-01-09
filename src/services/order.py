@@ -63,7 +63,10 @@ class OrderService:
 
         await message.answer_photo(
             photo=photo,
-            caption=(f"👋 Привет, *{full_name}*!\n\nПожалуйста, укажите дату бронирования.\n\nНапример: `01.01.2026`"),
+            caption=(
+                f"👋 Привет, *{full_name}*!\n\nПожалуйста, укажите дату и время бронирования.\n\n"
+                "Например: `01.01.2026 20:30`"
+            ),
             reply_markup=get_new_order_keyboard(),
         )
         await state.set_state(OrderStates.waiting_for_date)
@@ -73,41 +76,37 @@ class OrderService:
         message: Message,
         state: FSMContext,
     ) -> None:
-        """Handle date input."""
+        """Handle date+time input."""
         if not message.text:
             logger.info("Message has no text.")
             return None
 
-        date_str = message.text.strip()
+        dt_str = message.text.strip()
 
-        # Simple date format validation
-        date_pattern = r"^\d{2}\.\d{2}\.\d{4}"
-        if not re.match(date_pattern, date_str):
-            await message.answer("❌ Неверный формат даты.\n\nПопробуйте еще раз:")
+        dt_pattern = r"^\d{2}\.\d{2}\.\d{4}\s+\d{2}:\d{2}$"
+        if not re.match(dt_pattern, dt_str):
+            await message.answer("❌ Неверный формат.\n\nВведите в формате: `ДД.ММ.ГГГГ ЧЧ:ММ`")
             return None
 
         try:
-            # Parse and validate date
-            booking_date = datetime.strptime(date_str, "%d.%m.%Y")
+            # Parse and validate datetime
+            booking_dt = datetime.strptime(dt_str, "%d.%m.%Y %H:%M")
+            current_dt = datetime.now()
 
-            # Check if date is in the past
-            if booking_date < datetime.now().replace(hour=0, minute=0, second=0, microsecond=0):
-                await message.answer("❌ Дата не может быть в прошлом.\n\nУкажите сегодняшнюю или будущую дату:")
+            # Check if datetime is in the past
+            if booking_dt < current_dt:
+                await message.answer("❌ Дата/время не может быть в прошлом.\n\nУкажите текущее или будущее время:")
                 return None
 
         except ValueError:
-            await message.answer("❌ Некорректная дата.\n\nПожалуйста, проверьте и введите снова:")
+            await message.answer("❌ Некорректная дата/время.\n\nПожалуйста, проверьте и введите снова:")
             return None
 
-        # Save booking date
-        await state.update_data(booking_date=date_str)
+        # Save booking datetime
+        await state.update_data(booking_date=dt_str)
 
-        # Notify
-        await message.answer(
-            "✅ Дата сохранена!",
-        )
+        await message.answer("✅ Дата и время сохранены!")
 
-        # Request full name for ticket
         await message.answer(
             "✍️ Напишите ФИО на которое был куплен билет на мероприятие.\n\nНапример: `Иванов Иван Иванович`",
         )
