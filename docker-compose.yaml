@@ -1,5 +1,7 @@
 services:
   bot:
     build: .
+    environment:
+      - TZ=Europe/Moscow
     container_name: bar-bot
     restart: unless-stopped
