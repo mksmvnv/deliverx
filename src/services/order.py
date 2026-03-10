@@ -108,7 +108,7 @@ class OrderService:
         await message.answer("✅ Дата и время сохранены!")
 
         await message.answer(
-            "✍️ Напишите ФИО на которое был куплен билет на мероприятие.\n\nНапример: `Иванов Иван Иванович`",
+            "✍️ Напишите Фамилию и Имя, на которые был куплен билет на мероприятие.\n\nНапример: `Иванов Иван`",
         )
         await state.set_state(OrderStates.waiting_for_ticket_name)
 
@@ -119,20 +119,20 @@ class OrderService:
     ) -> None:
         """Handle ticket holder's full name input."""
         if not message.text:
-            await message.answer("❌ Пожалуйста, введите ФИО:")
+            await message.answer("❌ Пожалуйста, введите Фамилию и Имя:")
             return None
 
         full_name = message.text.strip()
 
         # Basic validation: should contain at least 3 words
         if len(full_name.split()) != 2:
-            await message.answer("❌ Пожалуйста, введите Имя и Фамилию.\n\nНапример: `Иванов Иван`")
+            await message.answer("❌ Пожалуйста, введите Фамилию и Имя.\n\nНапример: `Иванов Иван`")
             return None
 
         # Check for valid characters (Cyrillic letters, spaces, hyphens)
         if not re.match(r"^[А-Яа-яЁё\s\-]+$", full_name):
             await message.answer(
-                "❌ Имя и Фамилия должны содержать только русские буквы, пробелы и дефисы.\n\nПожалуйста, введите снова:"
+                "❌ Фамилия и Имя должны содержать только русские буквы, пробелы и дефисы.\n\nПожалуйста, введите снова:"
             )
             return None
 
@@ -140,7 +140,7 @@ class OrderService:
         await state.update_data(full_name=full_name)
 
         # Notify
-        await message.answer("✅ Имя и Фамилия сохранены!")
+        await message.answer("✅ Фамилия и Имя сохранены!")
 
         # Continue to phone number request
         await message.answer(
