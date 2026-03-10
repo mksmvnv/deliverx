@@ -125,14 +125,14 @@ class OrderService:
         full_name = message.text.strip()
 
         # Basic validation: should contain at least 3 words
-        if len(full_name.split()) != 3:
-            await message.answer("❌ Пожалуйста, введите полное ФИО.\n\nНапример: `Иванов Иван Иванович`")
+        if len(full_name.split()) != 2:
+            await message.answer("❌ Пожалуйста, введите Имя и Фамилию.\n\nНапример: `Иванов Иван`")
             return None
 
         # Check for valid characters (Cyrillic letters, spaces, hyphens)
         if not re.match(r"^[А-Яа-яЁё\s\-]+$", full_name):
             await message.answer(
-                "❌ ФИО должно содержать только русские буквы, пробелы и дефисы.\n\nПожалуйста, введите снова:"
+                "❌ Имя и Фамилия должны содержать только русские буквы, пробелы и дефисы.\n\nПожалуйста, введите снова:"
             )
             return None
 
@@ -140,7 +140,7 @@ class OrderService:
         await state.update_data(full_name=full_name)
 
         # Notify
-        await message.answer("✅ ФИО сохранено!")
+        await message.answer("✅ Имя и Фамилия сохранены!")
 
         # Continue to phone number request
         await message.answer(
