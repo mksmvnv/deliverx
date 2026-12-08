@@ -20,14 +20,14 @@ def get_main_categories_keyboard(
 
     pagination_buttons = []
     if page > 0:
-        pagination_buttons.append(InlineKeyboardButton(text="⬅️ Назад", callback_data=f"main_page_{page - 1}"))
+        pagination_buttons.append(InlineKeyboardButton(text="⬅Назад", callback_data=f"main_page_{page - 1}"))
     if end_idx < len(main_categories):
-        pagination_buttons.append(InlineKeyboardButton(text="Далее ➡️", callback_data=f"main_page_{page + 1}"))
+        pagination_buttons.append(InlineKeyboardButton(text="Далее ", callback_data=f"main_page_{page + 1}"))
 
     if pagination_buttons:
         builder.row(*pagination_buttons)
 
-    builder.row(InlineKeyboardButton(text="🛒 Корзина", callback_data="view_cart"))
+    builder.row(InlineKeyboardButton(text="Корзина", callback_data="view_cart"))
     return builder.as_markup()
 
 
@@ -48,18 +48,18 @@ def get_subcategories_keyboard(
     pagination_buttons = []
     if page > 0:
         pagination_buttons.append(
-            InlineKeyboardButton(text="⬅️ Назад", callback_data=f"sub_page_{main_category}_{page - 1}")
+            InlineKeyboardButton(text="⬅Назад", callback_data=f"sub_page_{main_category}_{page - 1}")
         )
     if end_idx < len(subcategories):
         pagination_buttons.append(
-            InlineKeyboardButton(text="Далее ➡️", callback_data=f"sub_page_{main_category}_{page + 1}")
+            InlineKeyboardButton(text="Далее ", callback_data=f"sub_page_{main_category}_{page + 1}")
         )
 
     if pagination_buttons:
         builder.row(*pagination_buttons)
 
-    back_button = InlineKeyboardButton(text="📂 Назад в главное меню", callback_data="back_to_main_categories")
-    cart_button = InlineKeyboardButton(text="🛒 Корзина", callback_data="view_cart")
+    back_button = InlineKeyboardButton(text="Назад в главное меню", callback_data="back_to_main_categories")
+    cart_button = InlineKeyboardButton(text="Корзина", callback_data="view_cart")
     builder.row(back_button, cart_button)
 
     return builder.as_markup()
@@ -89,19 +89,19 @@ def get_items_keyboard(
     pagination_buttons = []
     if page > 0:
         pagination_buttons.append(
-            InlineKeyboardButton(text="⬅️ Назад", callback_data=f"item_page_{main_category}_{subcategory}_{page - 1}")
+            InlineKeyboardButton(text="⬅Назад", callback_data=f"item_page_{main_category}_{subcategory}_{page - 1}")
         )
     if end_idx < len(items):
         pagination_buttons.append(
-            InlineKeyboardButton(text="Далее ➡️", callback_data=f"item_page_{main_category}_{subcategory}_{page + 1}")
+            InlineKeyboardButton(text="Далее ", callback_data=f"item_page_{main_category}_{subcategory}_{page + 1}")
         )
 
     if pagination_buttons:
         builder.row(*pagination_buttons)
 
     # Navigation buttons
-    back_button = InlineKeyboardButton(text="📂 Назад к категориям", callback_data="back_to_categories")
-    cart_button = InlineKeyboardButton(text="🛒 Корзина", callback_data="view_cart")
+    back_button = InlineKeyboardButton(text="Назад к категориям", callback_data="back_to_categories")
+    cart_button = InlineKeyboardButton(text="Корзина", callback_data="view_cart")
     builder.row(back_button, cart_button)
 
     return builder.as_markup()
@@ -111,9 +111,9 @@ def get_cart_keyboard() -> InlineKeyboardMarkup:
     """Get cart keyboard."""
     builder = InlineKeyboardBuilder()
 
-    builder.button(text="✅ Подтвердить заказ", callback_data="confirm_order")
-    builder.button(text="🗑️ Очистить корзину", callback_data="clear_cart")
-    builder.button(text="📂 Назад в главное меню", callback_data="back_to_main_categories")
+    builder.button(text="Подтвердить заказ", callback_data="confirm_order")
+    builder.button(text="Очистить корзину", callback_data="clear_cart")
+    builder.button(text="Назад в главное меню", callback_data="back_to_main_categories")
 
     builder.adjust(1)
     return builder.as_markup()

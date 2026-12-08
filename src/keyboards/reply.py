@@ -7,7 +7,7 @@ def get_new_order_keyboard() -> ReplyKeyboardMarkup:
     builder = ReplyKeyboardBuilder()
     builder.add(
         KeyboardButton(
-            text="📝 Сделать новый заказ",
+            text="Новый заказ",
         )
     )
     return builder.as_markup(resize_keyboard=True, persistent=True, selective=True)
@@ -16,5 +16,5 @@ def get_new_order_keyboard() -> ReplyKeyboardMarkup:
 def get_phone_keyboard() -> ReplyKeyboardMarkup:
     """Get phone number keyboard."""
     builder = ReplyKeyboardBuilder()
-    builder.add(KeyboardButton(text="📱 Поделиться номером", request_contact=True))
+    builder.add(KeyboardButton(text="Поделиться номером", request_contact=True))
     return builder.as_markup(resize_keyboard=True)

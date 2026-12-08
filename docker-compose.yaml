@@ -3,5 +3,5 @@ services:
     build: .
     environment:
       - TZ=Europe/Moscow
-    container_name: bar-bot
+    container_name: deliverx
     restart: unless-stopped

@@ -161,7 +161,7 @@ wheels = [
 ]
 
 [[package]]
-name = "davay-lama"
+name = "deliverx"
 version = "0.1.0"
 source = { virtual = "." }
 dependencies = [

@@ -11,7 +11,7 @@ class BotSettings(BaseModel):
     token: SecretStr
     admin_ids: list[int]
     private_group_ids: list[int]
-    welcome_photo_path: Path
+    welcome_photo_path: Path = Path("static/welcome.png")
     menu_url: HttpUrl
 
 

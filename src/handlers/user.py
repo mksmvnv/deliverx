@@ -25,7 +25,7 @@ async def handle_start_command(
     await order_service.process_start_order(message, state)
 
 
-@router.message(F.text == "📝 Сделать новый заказ")
+@router.message(F.text == "Новый заказ")
 @inject
 async def handle_new_order_button(
     message: Message,
@@ -47,15 +47,15 @@ async def handle_date(
     await order_service.process_date_input(message, state)
 
 
-@router.message(OrderStates.waiting_for_ticket_name)
+@router.message(OrderStates.waiting_for_recipient_name)
 @inject
 async def handle_full_name(
     message: Message,
     state: FSMContext,
     order_service: FromDishka[OrderService],
 ) -> None:
-    """Handle ticket holder's full name input."""
-    await order_service.process_ticket_name_input(message, state)
+    """Handle recipient name input."""
+    await order_service.process_recipient_name_input(message, state)
 
 
 @router.message(OrderStates.waiting_for_phone)
@@ -67,6 +67,17 @@ async def handle_phone(
 ) -> None:
     """Handle phone number input."""
     await order_service.process_phone_input(message, state)
+
+
+@router.message(OrderStates.waiting_for_address)
+@inject
+async def handle_address(
+    message: Message,
+    state: FSMContext,
+    order_service: FromDishka[OrderService],
+) -> None:
+    """Handle delivery address input."""
+    await order_service.process_address_input(message, state)
 
 
 @router.callback_query(F.data.startswith("maincat_"))

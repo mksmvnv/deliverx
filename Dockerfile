@@ -18,8 +18,8 @@ COPY .config/ .config/
 RUN mkdir -p .logs/
 
 # Create non-root user for security
-RUN adduser -D -u 1000 bar_user && chown -R bar_user:bar_user /app
-USER bar_user
+RUN adduser -D -u 1000 deliverx_user && chown -R deliverx_user:deliverx_user /app
+USER deliverx_user
 
 # Run the bot
 CMD ["python", "-m", "src.bot"]

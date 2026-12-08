@@ -1,11 +1,12 @@
 import logging
 import re
 from datetime import datetime
+from html import escape
 
 import phonenumbers
 from aiogram import Bot
 from aiogram.fsm.context import FSMContext
-from aiogram.types import BufferedInputFile, CallbackQuery, InaccessibleMessage, Message
+from aiogram.types import CallbackQuery, FSInputFile, InaccessibleMessage, Message
 from phonenumbers import NumberParseException
 
 from src.core.config import settings
@@ -50,23 +51,12 @@ class OrderService:
 
         # Check if menu is loaded
         if not self.sheets_service.menu_data:
-            await message.answer("❌ Меню временно недоступно. \n\nПопробуйте позже.")
+            await message.answer("Меню временно недоступно. \n\nПопробуйте позже.")
             return None
 
-        full_name = message.from_user.full_name
-        photo_path = str(settings.bot.welcome_photo_path)
-
-        with open(photo_path, "rb") as f:
-            photo_bytes = f.read()
-
-        photo = BufferedInputFile(file=photo_bytes, filename="welcome.jpg")
-
         await message.answer_photo(
-            photo=photo,
-            caption=(
-                f"👋 Привет, *{full_name}*!\n\nПожалуйста, укажите дату и время бронирования.\n\n"
-                "Например: `01.01.2026 20:30`"
-            ),
+            photo=FSInputFile(settings.bot.welcome_photo_path),
+            caption="`deliverx`\n\nУкажите желаемые дату и время доставки.\n\nНапример: `25.12.2027 18:30`",
             reply_markup=get_new_order_keyboard(),
         )
         await state.set_state(OrderStates.waiting_for_date)
@@ -85,7 +75,7 @@ class OrderService:
 
         dt_pattern = r"^\d{2}\.\d{2}\.\d{4}\s+\d{2}:\d{2}$"
         if not re.match(dt_pattern, dt_str):
-            await message.answer("❌ Неверный формат.\n\nВведите в формате: `ДД.ММ.ГГГГ ЧЧ:ММ`")
+            await message.answer("Неверный формат.\n\nВведите в формате: `ДД.ММ.ГГГГ ЧЧ:ММ`")
             return None
 
         try:
@@ -95,57 +85,48 @@ class OrderService:
 
             # Check if datetime is in the past
             if booking_dt < current_dt:
-                await message.answer("❌ Дата/время не может быть в прошлом.\n\nУкажите текущее или будущее время:")
+                await message.answer("Дата/время не может быть в прошлом.\n\nУкажите текущее или будущее время:")
                 return None
 
         except ValueError:
-            await message.answer("❌ Некорректная дата/время.\n\nПожалуйста, проверьте и введите снова:")
+            await message.answer("Некорректная дата/время.\n\nПожалуйста, проверьте и введите снова:")
             return None
 
         # Save booking datetime
         await state.update_data(booking_date=dt_str)
 
-        await message.answer("✅ Дата и время сохранены!")
+        await message.answer("Дата и время сохранены.")
 
         await message.answer(
-            "✍️ Напишите Фамилию и Имя, на которые был куплен билет на мероприятие.\n\nНапример: `Иванов Иван`",
+            "Укажите имя получателя.\n\nНапример: `Иван`",
         )
-        await state.set_state(OrderStates.waiting_for_ticket_name)
+        await state.set_state(OrderStates.waiting_for_recipient_name)
 
-    async def process_ticket_name_input(
+    async def process_recipient_name_input(
         self,
         message: Message,
         state: FSMContext,
     ) -> None:
-        """Handle ticket holder's full name input."""
+        """Handle recipient name input."""
         if not message.text:
-            await message.answer("❌ Пожалуйста, введите Фамилию и Имя:")
+            await message.answer("Укажите имя получателя:")
             return None
 
         full_name = message.text.strip()
 
-        # Basic validation: should contain at least 3 words
-        if len(full_name.split()) != 2:
-            await message.answer("❌ Пожалуйста, введите Фамилию и Имя.\n\nНапример: `Иванов Иван`")
+        if not full_name or len(full_name) > 200:
+            await message.answer("Укажите имя получателя (до 200 символов).")
             return None
 
-        # Check for valid characters (Cyrillic letters, spaces, hyphens)
-        if not re.match(r"^[А-Яа-яЁё\s\-]+$", full_name):
-            await message.answer(
-                "❌ Фамилия и Имя должны содержать только русские буквы, пробелы и дефисы.\n\nПожалуйста, введите снова:"
-            )
-            return None
-
-        # Save ticket holder's name
+        # Save recipient name
         await state.update_data(full_name=full_name)
 
         # Notify
-        await message.answer("✅ Фамилия и Имя сохранены!")
+        await message.answer("Имя получателя сохранено.")
 
         # Continue to phone number request
         await message.answer(
-            "📱 Теперь введите ваш номер телефона или нажмите кнопку ниже.\n\n"
-            "Например: `+79991234567` или `89991234567`",
+            "Теперь введите ваш номер телефона или нажмите кнопку ниже.\n\nНапример: `+79991234567` или `89991234567`",
             reply_markup=get_phone_keyboard(),
         )
         await state.set_state(OrderStates.waiting_for_phone)
@@ -166,14 +147,14 @@ class OrderService:
             phone = message.text.strip()
         else:
             await message.answer(
-                "📱 Пожалуйста, отправьте номер телефона или нажмите кнопку ниже\n\n"
+                "Пожалуйста, отправьте номер телефона или нажмите кнопку ниже\n\n"
                 "Например: `+79991234567` или `89991234567`"
             )
             return None
 
         # Validate phone number
         if not phone:
-            await message.answer("❌ Не удалось получить номер телефона.\n\nПопробуйте еще раз:")
+            await message.answer("Не удалось получить номер телефона.\n\nПопробуйте еще раз:")
             return None
 
         try:
@@ -183,7 +164,7 @@ class OrderService:
             # Check if number is valid
             if not phonenumbers.is_valid_number(parsed):
                 await message.answer(
-                    "❌ Некорректный номер телефона.\n\n"
+                    "Некорректный номер телефона.\n\n"
                     "Пожалуйста, введите корректный номер телефона.\n\n"
                     "Например: `+79991234567` или `89991234567`"
                 )
@@ -194,7 +175,7 @@ class OrderService:
 
         except NumberParseException:
             await message.answer(
-                "❌ Некорректный номер телефона.\n\n"
+                "Некорректный номер телефона.\n\n"
                 "Пожалуйста, введите корректный номер телефона.\n\n"
                 "Например: `+79991234567` или `89991234567`"
             )
@@ -203,17 +184,29 @@ class OrderService:
         # Save phone number
         await state.update_data(phone_number=formatted_phone)
 
+        await message.answer("Укажите адрес доставки: улицу, дом, квартиру и другие детали.")
+        await state.set_state(OrderStates.waiting_for_address)
+
+    async def process_address_input(self, message: Message, state: FSMContext) -> None:
+        """Save the delivery address and show the catalog."""
+        address = message.text.strip() if message.text else ""
+        if not address or len(address) > 500:
+            await message.answer("Укажите адрес доставки текстом (до 500 символов).")
+            return
+
+        await state.update_data(delivery_address=address)
+
         # Continue with menu
         main_categories = self.sheets_service.get_main_categories()
         if not main_categories:
-            await message.answer("❌ Категории временно недоступны.", reply_markup=get_new_order_keyboard())
+            await message.answer("Категории временно недоступны.", reply_markup=get_new_order_keyboard())
             return None
 
         # Notify
-        await message.answer("✅ Номер сохранен!", reply_markup=get_new_order_keyboard())
+        await message.answer("Адрес сохранён.", reply_markup=get_new_order_keyboard())
 
         await message.answer(
-            "🍽️ Выберите раздел меню:\n\n"
+            "Выберите раздел меню:\n\n"
             f"<i>Подробное описание блюд можно изучить <a href='{settings.bot.menu_url}'>по ссылке</a></i>.",
             reply_markup=get_main_categories_keyboard(main_categories),
             parse_mode="HTML",
@@ -238,13 +231,13 @@ class OrderService:
         subcategories = self.sheets_service.get_subcategories_by_main(main_category)
 
         if not subcategories:
-            await callback.answer("❌ В этом разделе пока нет категорий", show_alert=True)
+            await callback.answer("В этом разделе пока нет категорий", show_alert=True)
             return None
 
         await state.update_data(current_main_category=main_category)
 
         await callback.message.edit_text(
-            f"🍽️ <b>{main_category}</b>\n\nВыберите категорию:\n\n"
+            f"<b>{main_category}</b>\n\nВыберите категорию:\n\n"
             f"<i>Подробное описание блюд можно изучить <a href='{settings.bot.menu_url}'>по ссылке</a></i>.",
             reply_markup=get_subcategories_keyboard(subcategories, main_category),
             parse_mode="HTML",
@@ -274,7 +267,7 @@ class OrderService:
 
             if len(parts) != 3:
                 logger.error(f"Unexpected subcategory format: {callback.data}")
-                await callback.answer("❌ Ошибка выбора категории")
+                await callback.answer("Ошибка выбора категории")
                 return None
 
             _, main_category, subcategory = parts
@@ -282,11 +275,11 @@ class OrderService:
             items = self.sheets_service.get_items_by_subcategory(subcategory)
 
             if not items:
-                await callback.answer("❌ В этой категории пока нет доступных позиций", show_alert=True)
+                await callback.answer("В этой категории пока нет доступных позиций", show_alert=True)
                 return None
 
             await callback.message.edit_text(
-                f"🍽️ <b>{main_category} → {subcategory}</b>\n\n"
+                f"<b>{main_category} → {subcategory}</b>\n\n"
                 f"<i>Подробное описание блюд можно изучить <a href='{settings.bot.menu_url}'>по ссылке</a></i>.",
                 reply_markup=get_items_keyboard(items, main_category, subcategory),
                 parse_mode="HTML",
@@ -296,7 +289,7 @@ class OrderService:
 
         except Exception as e:
             logger.error(f"Error in subcategory selection: {e}")
-            await callback.answer("❌ Ошибка выбора категории")
+            await callback.answer("Ошибка выбора категории")
 
         await callback.answer()
 
@@ -319,7 +312,7 @@ class OrderService:
             await callback.message.edit_reply_markup(reply_markup=get_main_categories_keyboard(main_categories, page))
         except (ValueError, IndexError) as e:
             logger.error(f"Error in main categories pagination: {e}")
-            await callback.answer("❌ Ошибка пагинации")
+            await callback.answer("Ошибка пагинации")
 
         await callback.answer()
 
@@ -340,7 +333,7 @@ class OrderService:
 
             if len(parts) != 4:
                 logger.error(f"Unexpected pagination format: {callback.data}")
-                await callback.answer("❌ Ошибка пагинации")
+                await callback.answer("Ошибка пагинации")
                 return None
 
             main_category = parts[2]
@@ -354,7 +347,7 @@ class OrderService:
 
         except (ValueError, IndexError) as e:
             logger.error(f"Error in subcategories pagination: {e}")
-            await callback.answer("❌ Ошибка пагинации")
+            await callback.answer("Ошибка пагинации")
 
         await callback.answer()
 
@@ -376,7 +369,7 @@ class OrderService:
 
             if len(parts) != 5:
                 logger.error(f"Unexpected callback format: {callback.data}, parts: {parts}")
-                await callback.answer("❌ Ошибка в навигации")
+                await callback.answer("Ошибка в навигации")
                 return None
 
             main_category = str(parts[2])
@@ -385,14 +378,14 @@ class OrderService:
 
             if not main_category or not subcategory:
                 logger.error(f"Empty category in callback: {callback.data}")
-                await callback.answer("❌ Ошибка в навигации")
+                await callback.answer("Ошибка в навигации")
                 return None
 
             page = int(page_str)
             items = self.sheets_service.get_items_by_subcategory(subcategory)
 
             if not items:
-                await callback.answer("❌ Товары не найдены", show_alert=True)
+                await callback.answer("Товары не найдены", show_alert=True)
                 return None
 
             await callback.message.edit_reply_markup(
@@ -401,7 +394,7 @@ class OrderService:
 
         except (ValueError, IndexError) as e:
             logger.error(f"Error parsing callback data {callback.data}: {e}")
-            await callback.answer("❌ Ошибка в навигации")
+            await callback.answer("Ошибка в навигации")
 
         await callback.answer()
 
@@ -422,11 +415,11 @@ class OrderService:
         item = self.sheets_service.get_item_by_sku(sku)
 
         if not item:
-            await callback.answer("❌ Товар не найден", show_alert=True)
+            await callback.answer("Товар не найден", show_alert=True)
             return None
 
         await callback.message.answer(
-            f"✅ Вы выбрали: *{item['item']}*\n\nЦена: *{item['price']} ₽*\n\nВыберите количество:",
+            f"Вы выбрали: *{item['item']}*\n\nЦена: *{item['price']} ₽*\n\nВыберите количество:",
             reply_markup=get_quantity_keyboard(sku),
         )
         await callback.answer()
@@ -449,14 +442,14 @@ class OrderService:
 
         item = self.sheets_service.get_item_by_sku(sku)
         if not item:
-            await callback.answer("❌ Товар не найден", show_alert=True)
+            await callback.answer("Товар не найден", show_alert=True)
             return None
 
         user_id = callback.from_user.id
         self.cart_service.add_to_cart(user_id, item, quantity)
 
         await callback.message.delete()
-        await callback.message.answer(f"✅ Добавлено *{item['item']}* x *{quantity}* шт. в корзину")
+        await callback.message.answer(f"Добавлено *{item['item']}* x *{quantity}* шт. в корзину")
         await callback.answer()
 
     async def process_view_cart(
@@ -493,7 +486,7 @@ class OrderService:
 
         main_categories = self.sheets_service.get_main_categories()
         await callback.message.edit_text(
-            "🍽️ Выберите раздел меню:\n\n"
+            "Выберите раздел меню:\n\n"
             f"<i>Подробное описание блюд можно изучить <a href='{settings.bot.menu_url}'>по ссылке</a></i>.",
             reply_markup=get_main_categories_keyboard(main_categories),
             parse_mode="HTML",
@@ -519,7 +512,7 @@ class OrderService:
 
             if subcategories:
                 await callback.message.edit_text(
-                    f"🍽️ <b>{current_main_category}</b>\n\nВыберите категорию:\n\n"
+                    f"<b>{current_main_category}</b>\n\nВыберите категорию:\n\n"
                     f"<i>Подробное описание блюд можно изучить <a href='{settings.bot.menu_url}'>по ссылке</a></i>.",
                     reply_markup=get_subcategories_keyboard(subcategories, current_main_category),
                     parse_mode="HTML",
@@ -531,7 +524,7 @@ class OrderService:
 
         main_categories = self.sheets_service.get_main_categories()
         await callback.message.edit_text(
-            "🍽️ Выберите раздел меню:\n\n"
+            "Выберите раздел меню:\n\n"
             f"<i>Подробное описание блюд можно изучить <a href='{settings.bot.menu_url}'>по ссылке</a></i>.",
             reply_markup=get_main_categories_keyboard(main_categories),
             parse_mode="HTML",
@@ -554,13 +547,13 @@ class OrderService:
 
         # Show empty cart message with return button
         await callback.message.edit_text(
-            "🛒 Корзина очищена.\n\n Выберите раздел меню:\n\n"
+            "Корзина очищена.\n\nВыберите раздел меню:\n\n"
             f"<i>Подробное описание блюд можно изучить <a href='{settings.bot.menu_url}'>по ссылке</a></i>.",
             reply_markup=get_main_categories_keyboard(self.sheets_service.get_main_categories()),
             parse_mode="HTML",
             disable_web_page_preview=True,
         )
-        await callback.answer("🛒 Корзина очищена")
+        await callback.answer("Корзина очищена")
 
     async def process_cancel_add(
         self,
@@ -577,7 +570,7 @@ class OrderService:
             await callback.answer()
 
         except Exception as e:
-            await callback.answer("❌")
+            await callback.answer("Не удалось отменить выбор")
             logger.error(f"Error in cancel_add: {e}")
 
     async def process_confirm_order(
@@ -595,7 +588,7 @@ class OrderService:
             return None
 
         if not self.bot:
-            await callback.message.answer("❌ Ошибка сервера.")
+            await callback.message.answer("Ошибка сервера.")
             await callback.answer()
             return None
 
@@ -607,6 +600,7 @@ class OrderService:
             "full_name": user_data.get("full_name"),
             "phone_number": user_data.get("phone_number"),
             "booking_date": user_data.get("booking_date"),
+            "delivery_address": user_data.get("delivery_address"),
         }
 
         # Check for missing data
@@ -617,9 +611,9 @@ class OrderService:
 
         if missing_fields:
             error_message = (
-                "❌ Заказ аннулирован!\n\n"
+                "Заказ аннулирован!\n\n"
                 "Отсутствуют необходимые данные.\n\n"
-                "Пожалуйста, нажмите /start чтобы начать бронирование сначала."
+                "Пожалуйста, нажмите /start чтобы оформить заказ заново."
             )
             await callback.message.answer(error_message)
             await callback.answer()
@@ -628,7 +622,7 @@ class OrderService:
         # Get cart data
         cart = self.cart_service.get_cart(user_id)
         if not cart:
-            await callback.answer("🛒 Корзина пуста", show_alert=True)
+            await callback.answer("Корзина пуста", show_alert=True)
             return None
 
         # Calculate total amount
@@ -636,53 +630,44 @@ class OrderService:
         for item_data in cart.values():
             total_amount += item_data["price"] * item_data["quantity"]
 
-        # Format order message
+        # Escape customer and catalog data before adding HTML formatting.
         order_message = (
-            "📋 *Новый заказ!*\n\n"
-            f"👤 *Имя:* {user_data['full_name']}\n"
-            f"📞 *Телефон:* {user_data['phone_number']}\n"
-            f"📅 *Дата бронирования:* {user_data['booking_date']}\n\n"
-            "*Заказ:*\n\n"
+            "<b>Новый заказ</b>\n\n"
+            f"<b>Получатель:</b> {escape(user_data['full_name'])}\n"
+            f"<b>Телефон:</b> {escape(user_data['phone_number'])}\n"
+            f"<b>Желаемое время доставки:</b> {escape(user_data['booking_date'])}\n"
+            f"<b>Адрес доставки:</b> {escape(user_data['delivery_address'])}\n\n"
+            "<b>Заказ</b>\n\n"
         )
 
-        # Add items to message
-        for i, (_, item_data) in enumerate(cart.items(), 1):
+        for i, item_data in enumerate(cart.values(), 1):
             item_total = item_data["price"] * item_data["quantity"]
-
-            category_info = ""
-            if item_data.get("main_category") and item_data.get("subcategory"):
-                category_info = f"{item_data['main_category']} → {item_data['subcategory']}"
-            elif item_data.get("subcategory"):
-                category_info = item_data["subcategory"]
-
+            category = " → ".join(filter(None, (item_data.get("main_category"), item_data.get("subcategory"))))
             order_message += (
-                f"{i}. *{item_data['item']}*\n"
-                f"   Категория: {category_info}\n"
-                f"   Цена: *{item_data['price']} ₽* × *{item_data['quantity']}* = *{item_total} ₽*\n\n"
+                f"{i}. <b>{escape(item_data['item'])}</b>\n"
+                f"   Категория: {escape(category)}\n"
+                f"   Цена: {item_data['price']} ₽ × {item_data['quantity']} = {item_total} ₽\n\n"
             )
 
-        # Add total amount
-        order_message += f"💰 *Итого к оплате: {total_amount} ₽*"
+        order_message += f"<b>Сумма заказа: {total_amount} ₽</b>"
 
         # Send order to admin chats
         try:
             for group_id in settings.bot.private_group_ids:
-                await self.bot.send_message(chat_id=group_id, text=order_message)
+                await self.bot.send_message(chat_id=group_id, text=order_message, parse_mode="HTML")
 
             # Clear user's cart
             self.cart_service.clear_cart(user_id)
 
             # Notify user
             await callback.message.answer(
-                f"👍 Спасибо за заказ!\n\n"
-                f"Сумма заказа: *{total_amount} ₽*\n\n"
-                f"Перейдите в бота @davay_lama_bot для получения карты лояльности."
+                f"Спасибо за заказ!\n\nСумма заказа: *{total_amount} ₽*\n\nМы получили ваш заказ."
             )
 
             # Return to categories
             main_categories = self.sheets_service.get_main_categories()
             await callback.message.answer(
-                "🍽️ Выберите раздел меню для нового заказа:\n\n"
+                "Выберите раздел меню для нового заказа:\n\n"
                 f"<i>Подробное описание блюд можно изучить <a href='{settings.bot.menu_url}'>по ссылке</a></i>.",
                 reply_markup=get_main_categories_keyboard(main_categories),
                 parse_mode="HTML",
@@ -691,6 +676,6 @@ class OrderService:
 
         except Exception as e:
             logger.error(f"Error sending order: {e}")
-            await callback.message.answer("❌ Ошибка при отправке заказа.")
+            await callback.message.answer("Ошибка при отправке заказа.")
 
         await callback.answer()

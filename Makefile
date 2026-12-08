@@ -1,4 +1,4 @@
-.PHONY: run check fix
+.PHONY: run check fix test
 
 SRC ?= src
 
@@ -8,6 +8,11 @@ all: fix check run
 
 run:
 	uv run python -m $(SRC).bot
+
+# Tests
+
+test:
+	uv run python -m unittest discover -s tests -v
 
 # Code quality
 

@@ -1,7 +1,7 @@
 [project]
-name = "davay-lama"
+name = "deliverx"
 version = "0.1.0"
-description = "Add your description here"
+description = "Telegram bot for ordering food and delivery"
 readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [
@@ -15,23 +15,20 @@ dependencies = [
 ]
 
 [dependency-groups]
-dev = [
-    "mypy>=1.19.1",
-    "ruff>=0.14.10",
-]
+dev = ["mypy>=1.19.1", "ruff>=0.14.10"]
 
 [tool.ruff]
 line-length = 120
 
 [tool.ruff.lint]
 select = [
-    "E",    # pycodestyle errors
-    "F",    # pyflakes
-    "UP",   # pyupgrade
-    "B",    # flake8-bugbear
-    "SIM",  # flake8-simplify
-    "I",    # isort
-    "D",    # pydocstyle
+    "E",   # pycodestyle errors
+    "F",   # pyflakes
+    "UP",  # pyupgrade
+    "B",   # flake8-bugbear
+    "SIM", # flake8-simplify
+    "I",   # isort
+    "D",   # pydocstyle
 ]
 ignore = [
     "D100", # Missing docstring in public module

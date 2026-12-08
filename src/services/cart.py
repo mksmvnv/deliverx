@@ -45,9 +45,9 @@ class CartService:
         """Get formatted cart summary."""
         cart = self.get_cart(user_id)
         if not cart:
-            return "🛒 Корзина пуста"
+            return "Корзина пуста"
 
-        summary = "🛒 *Ваша корзина:*\n\n"
+        summary = "*Ваша корзина:*\n\n"
         total = 0
 
         for i, (_, item_data) in enumerate(cart.items(), 1):
@@ -64,7 +64,7 @@ class CartService:
             summary += category_info
             summary += f"   *{item_data['price']} ₽* x *{item_data['quantity']}* = *{item_total} ₽*\n"
 
-        summary += f"\n💰 *Итого: {total} ₽*"
+        summary += f"\n*Итого: {total} ₽*"
         return summary
 
     def get_cart_for_order(self, user_id: int) -> list[str]:

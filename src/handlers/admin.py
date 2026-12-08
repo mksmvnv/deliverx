@@ -24,7 +24,7 @@ async def handle_update_command(message: Message, sheets_service: FromDishka[Goo
         return None
 
     try:
-        await message.answer("🔄 Обновление меню...")
+        await message.answer("Обновление меню...")
 
         # Connect to Google Sheets menu
         if not sheets_service.client:
@@ -39,8 +39,8 @@ async def handle_update_command(message: Message, sheets_service: FromDishka[Goo
             items = menu.get("items", [])
 
             response = (
-                f"✅ Меню успешно обновлено!\n\n"
-                f"📊 Общая статистика:\n\n"
+                f"Меню успешно обновлено!\n\n"
+                f"Общая статистика:\n\n"
                 f"  Основных разделов: *{len(main_categories)}*\n"
                 f"  Подкатегорий: *{len(subcategories)}*\n"
                 f"  Активных товаров: *{len(items)}*\n"
@@ -49,11 +49,11 @@ async def handle_update_command(message: Message, sheets_service: FromDishka[Goo
             await message.answer(response)
 
         else:
-            await message.answer("❌ Не удалось загрузить меню. Проверьте настройки или ссылку на таблицу.")
+            await message.answer("Не удалось загрузить меню. Проверьте настройки или ссылку на таблицу.")
 
     except Exception as e:
         logger.error(f"Error updating menu: {e}")
-        await message.answer("❌ Ошибка при обновлении меню.")
+        await message.answer("Ошибка при обновлении меню.")
 
 
 @router.message(Command("groupid"))
@@ -67,7 +67,7 @@ async def handle_groupid_command(message: Message) -> None:
         return None
 
     if not message.chat:
-        await message.answer("❌ Не удалось получить информацию о чате.")
+        await message.answer("Не удалось получить информацию о чате.")
         return None
 
     chat = message.chat
